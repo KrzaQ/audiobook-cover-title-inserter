@@ -433,7 +433,8 @@ class AudiobookCoverProcessor:
         output_path: Optional[str] = None,
         preview: bool = False,
         stroke_color: str = '#000000',
-        font_size_percent: int = 8
+        font_size_percent: int = 8,
+        stroke_width_percent: int = 6
     ) -> str:
         """
         Process the image and add text overlay.
@@ -481,10 +482,10 @@ class AudiobookCoverProcessor:
             author_rest_size = int(author_font_size * 0.75)
 
             # Calculate stroke width proportional to font size (not fixed)
-            # 6% of font size gives good outline for readability
+            # Default 6% of font size gives good outline for readability
             # With two-pass rendering, the stroke doesn't cover the fill anymore
-            title_stroke_width = max(2, int(title_font_size * 0.06))
-            author_stroke_width = max(2, int(author_font_size * 0.06))
+            title_stroke_width = max(2, int(title_font_size * (stroke_width_percent / 100.0)))
+            author_stroke_width = max(2, int(author_font_size * (stroke_width_percent / 100.0)))
 
             # Get font paths
             title_font_path = str(self.font_manager.get_font_path(font_name, "bold"))
@@ -621,7 +622,7 @@ class AudiobookCoverProcessor:
 def interactive_mode(processor: AudiobookCoverProcessor, image_path: str,
                     title: Optional[str] = None, author: Optional[str] = None,
                     fill_color: Optional[str] = None, stroke_color: Optional[str] = None,
-                    font_size_percent: Optional[int] = None):
+                    font_size_percent: Optional[int] = None, stroke_width_percent: Optional[int] = None):
     """Run interactive mode with prompts"""
     console.print("\n[bold cyan]Audiobook Cover Text Overlay Tool[/bold cyan]\n")
 
@@ -826,6 +827,45 @@ def interactive_mode(processor: AudiobookCoverProcessor, image_path: str,
     else:
         console.print(f"[cyan]Stroke color:[/cyan] {stroke_color}")
 
+    # Stroke width selection (skip if provided via argument)
+    if stroke_width_percent is None:
+        width_choice = questionary.select(
+            "Choose stroke/outline width:",
+            choices=[
+                "Thin (2% of font size)",
+                "Medium (4% of font size)",
+                "Thick (6% of font size) [default]",
+                "Extra Thick (8% of font size)",
+                "Very Thick (10% of font size)",
+                "Custom percentage"
+            ],
+            default="Thick (6% of font size) [default]"
+        ).ask()
+
+        if width_choice is None:
+            sys.exit(0)
+
+        if "Thin" in width_choice:
+            stroke_width_percent = 2
+        elif "Medium" in width_choice:
+            stroke_width_percent = 4
+        elif "Thick" in width_choice and "Extra" not in width_choice and "Very" not in width_choice:
+            stroke_width_percent = 6
+        elif "Extra Thick" in width_choice:
+            stroke_width_percent = 8
+        elif "Very Thick" in width_choice:
+            stroke_width_percent = 10
+        else:  # Custom
+            custom_width = questionary.text(
+                "Enter stroke width percentage (2-12):",
+                validate=lambda x: x.isdigit() and 2 <= int(x) <= 12
+            ).ask()
+            if custom_width is None:
+                sys.exit(0)
+            stroke_width_percent = int(custom_width)
+    else:
+        console.print(f"[cyan]Stroke width:[/cyan] {stroke_width_percent}% of font size")
+
     # Generate final image
     console.print("\n[cyan]Generating image...[/cyan]")
     output_path = processor.process_image(
@@ -838,7 +878,8 @@ def interactive_mode(processor: AudiobookCoverProcessor, image_path: str,
         font_name,
         preview=False,
         stroke_color=stroke_color,
-        font_size_percent=font_size_percent
+        font_size_percent=font_size_percent,
+        stroke_width_percent=stroke_width_percent
     )
 
     console.print(f"\n[bold green]✓ Done! Output saved to:[/bold green]")
@@ -864,6 +905,7 @@ Examples:
     parser.add_argument('-f', '--fill-color', help='Text fill color in hex format (e.g., #FFFFFF for white)')
     parser.add_argument('-s', '--stroke-color', help='Text outline/stroke color in hex format (e.g., #000000 for black)')
     parser.add_argument('--font-size', type=int, help='Font size as percentage of image width (10-30, default: 14)', choices=range(10, 31))
+    parser.add_argument('--stroke-width', type=int, help='Stroke width as percentage of font size (2-12, default: 6)', choices=range(2, 13))
 
     args = parser.parse_args()
 
@@ -882,7 +924,7 @@ Examples:
     try:
         interactive_mode(processor, image_path, title=args.title, author=args.author,
                         fill_color=args.fill_color, stroke_color=args.stroke_color,
-                        font_size_percent=args.font_size)
+                        font_size_percent=args.font_size, stroke_width_percent=args.stroke_width)
     except KeyboardInterrupt:
         console.print("\n[yellow]Cancelled by user.[/yellow]")
         sys.exit(0)

@@ -38,6 +38,7 @@ uv run python add_audiobook_text.py <image_path> [OPTIONS]
 - `-f, --fill-color COLOR`: Text fill color in hex (e.g., #FFFFFF)
 - `-s, --stroke-color COLOR`: Text outline color in hex (e.g., #000000)
 - `--font-size PERCENT`: Font size as % of image width (10-30, default: 14)
+- `--stroke-width PERCENT`: Stroke width as % of font size (2-12, default: 6)
 - `-h, --help`: Show help message
 
 The script will interactively prompt for any options not provided via command-line arguments.
@@ -65,6 +66,11 @@ uv run python add_audiobook_text.py cover.jpg -t "My Book" -a "Author" \
 uv run python add_audiobook_text.py cover.jpg -t "Title" -a "Author" --font-size 18
 ```
 
+**Custom stroke width:**
+```bash
+uv run python add_audiobook_text.py cover.jpg -t "Title" -a "Author" --stroke-width 8
+```
+
 ### Interactive Prompts
 
 When not provided via command-line, the script will prompt for:
@@ -76,6 +82,7 @@ When not provided via command-line, the script will prompt for:
 6. Author position (default: **below-title**)
 7. Text fill color (default: **best contrast suggestion**, shows analyzed WCAG ratios)
 8. Text stroke/outline color (default: **Black**)
+9. Stroke/outline width (default: **Thick 6%**)
 
 ## Output
 
@@ -112,7 +119,9 @@ Font sizes are calculated as a **percentage of image width** for proportional sc
   - Small: 10% | Medium: 12% | Large: 14% | Extra Large: 16% | Extra Extra Large: 18% | Huge: 20%
   - Can specify any value 10-30% via `--font-size` argument (custom: 4-30%)
 - **Author**: 50% of title size
-- **Stroke width**: 6% of font size (proportional, not fixed)
+- **Stroke width**: Configurable (default 6% of font size)
+  - Thin: 2% | Medium: 4% | Thick: 6% | Extra Thick: 8% | Very Thick: 10%
+  - Can specify any value 2-12% via `--stroke-width` argument
 - **Small caps rest**: 75% of capital letter size
 
 For a 1024px image with default 14% font size:
