@@ -37,7 +37,7 @@ uv run python add_audiobook_text.py <image_path> [OPTIONS]
 - `-a, --author AUTHOR`: Author name (skip interactive prompt)
 - `-f, --fill-color COLOR`: Text fill color in hex (e.g., #FFFFFF)
 - `-s, --stroke-color COLOR`: Text outline color in hex (e.g., #000000)
-- `--font-size PERCENT`: Font size as % of image width (4-15, default: 8)
+- `--font-size PERCENT`: Font size as % of image width (10-30, default: 14)
 - `-h, --help`: Show help message
 
 The script will interactively prompt for any options not provided via command-line arguments.
@@ -57,12 +57,12 @@ uv run python add_audiobook_text.py cover.jpg --title "Rise of the Wizards" --au
 **With all options specified:**
 ```bash
 uv run python add_audiobook_text.py cover.jpg -t "My Book" -a "Author" \
-  --fill-color "#FFFFFF" --stroke-color "#000000" --font-size 8
+  --fill-color "#FFFFFF" --stroke-color "#000000" --font-size 14
 ```
 
 **Larger font:**
 ```bash
-uv run python add_audiobook_text.py cover.jpg -t "Title" -a "Author" --font-size 12
+uv run python add_audiobook_text.py cover.jpg -t "Title" -a "Author" --font-size 18
 ```
 
 ### Interactive Prompts
@@ -71,7 +71,7 @@ When not provided via command-line, the script will prompt for:
 1. Book title (if not specified with `-t`) - supports `\n` for line breaks
 2. Author name (if not specified with `-a`) - supports `\n` for line breaks
 3. Font selection (default: **Playfair Display**)
-4. Font size (default: **Extra Extra Large 14%**)
+4. Font size (default: **Large 14%**)
 5. Title position (default: **bottom**)
 6. Author position (default: **below-title**)
 7. Text fill color (default: **best contrast suggestion**, shows analyzed WCAG ratios)
@@ -109,8 +109,8 @@ Features:
 Font sizes are calculated as a **percentage of image width** for proportional scaling:
 
 - **Title**: Configurable (default 14% of image width)
-  - Small: 6% | Medium: 8% | Large: 10% | Extra Large: 12% | Extra Extra Large: 14%
-  - Can specify any value 4-15% via `--font-size` argument
+  - Small: 10% | Medium: 12% | Large: 14% | Extra Large: 16% | Extra Extra Large: 18% | Huge: 20%
+  - Can specify any value 10-30% via `--font-size` argument (custom: 4-30%)
 - **Author**: 50% of title size
 - **Stroke width**: 6% of font size (proportional, not fixed)
 - **Small caps rest**: 75% of capital letter size

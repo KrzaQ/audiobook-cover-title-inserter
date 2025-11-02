@@ -686,33 +686,36 @@ def interactive_mode(processor: AudiobookCoverProcessor, image_path: str,
         size_choice = questionary.select(
             "Choose font size:",
             choices=[
-                "Small (6% of image width)",
-                "Medium (8% of image width)",
-                "Large (10% of image width)",
-                "Extra Large (12% of image width)",
-                "Extra Extra Large (14% of image width) [default]",
+                "Small (10% of image width)",
+                "Medium (12% of image width)",
+                "Large (14% of image width) [default]",
+                "Extra Large (16% of image width)",
+                "Extra Extra Large (18% of image width)",
+                "Huge (20% of image width)",
                 "Custom percentage"
             ],
-            default="Extra Extra Large (14% of image width) [default]"
+            default="Large (14% of image width) [default]"
         ).ask()
 
         if size_choice is None:
             sys.exit(0)
 
         if "Small" in size_choice:
-            font_size_percent = 6
-        elif "Medium" in size_choice:
-            font_size_percent = 8
-        elif "Large" in size_choice and "Extra" not in size_choice:
             font_size_percent = 10
-        elif "Extra Extra Large" in size_choice:
-            font_size_percent = 14
-        elif "Extra Large" in size_choice:
+        elif "Medium" in size_choice:
             font_size_percent = 12
+        elif "Large" in size_choice and "Extra" not in size_choice:
+            font_size_percent = 14
+        elif "Extra Extra Large" in size_choice:
+            font_size_percent = 18
+        elif "Extra Large" in size_choice:
+            font_size_percent = 16
+        elif "Huge" in size_choice:
+            font_size_percent = 20
         else:  # Custom
             custom_size = questionary.text(
-                "Enter font size percentage (4-15):",
-                validate=lambda x: x.isdigit() and 4 <= int(x) <= 15
+                "Enter font size percentage (4-30):",
+                validate=lambda x: x.isdigit() and 4 <= int(x) <= 30
             ).ask()
             if custom_size is None:
                 sys.exit(0)
@@ -860,7 +863,7 @@ Examples:
     parser.add_argument('-a', '--author', help='Author name (interactive prompt if not provided)')
     parser.add_argument('-f', '--fill-color', help='Text fill color in hex format (e.g., #FFFFFF for white)')
     parser.add_argument('-s', '--stroke-color', help='Text outline/stroke color in hex format (e.g., #000000 for black)')
-    parser.add_argument('--font-size', type=int, help='Font size as percentage of image width (4-15, default: 8)', choices=range(4, 16))
+    parser.add_argument('--font-size', type=int, help='Font size as percentage of image width (10-30, default: 14)', choices=range(10, 31))
 
     args = parser.parse_args()
 
