@@ -123,6 +123,54 @@ class ColorAnalyzer:
 
         return suggestions
 
+    @classmethod
+    def suggest_stroke_colors(cls, fill_color_hex: str, image_path: str) -> List[TextColor]:
+        """
+        Suggest stroke colors that contrast well with the chosen fill color.
+
+        Args:
+            fill_color_hex: The chosen fill color in hex format (e.g., "#FFFFFF")
+            image_path: Path to the image file
+
+        Returns:
+            List of TextColor objects sorted by contrast ratio with fill color (best first)
+        """
+        # Parse fill color hex to RGB
+        fill_hex = fill_color_hex.lstrip('#')
+        fill_r = int(fill_hex[0:2], 16)
+        fill_g = int(fill_hex[2:4], 16)
+        fill_b = int(fill_hex[4:6], 16)
+        fill_lum = cls.calculate_luminance(fill_r, fill_g, fill_b)
+
+        # Test white and black against fill color
+        white_lum = cls.calculate_luminance(255, 255, 255)
+        black_lum = cls.calculate_luminance(0, 0, 0)
+
+        white_contrast = cls.contrast_ratio(fill_lum, white_lum)
+        black_contrast = cls.contrast_ratio(fill_lum, black_lum)
+
+        suggestions = [
+            TextColor("Black", "#000000", black_contrast),
+            TextColor("White", "#FFFFFF", white_contrast),
+        ]
+
+        # Extract dominant colors from image and test against fill
+        colors = colorgram.extract(image_path, 5)
+        for i, color in enumerate(colors[:3]):
+            r, g, b = color.rgb.r, color.rgb.g, color.rgb.b
+            color_lum = cls.calculate_luminance(r, g, b)
+            contrast = cls.contrast_ratio(fill_lum, color_lum)
+
+            # Only suggest if decent contrast with fill (stroke needs to be visible)
+            if contrast >= 2.5:
+                hex_color = f"#{r:02x}{g:02x}{b:02x}"
+                suggestions.append(TextColor(f"Image Color {i+1}", hex_color, contrast))
+
+        # Sort by contrast ratio (descending) - want high contrast for visible stroke
+        suggestions.sort(key=lambda x: x.contrast_ratio, reverse=True)
+
+        return suggestions
+
 
 class FontManager:
     """Manages font selection and paths"""
@@ -798,32 +846,57 @@ def interactive_mode(processor: AudiobookCoverProcessor, image_path: str,
 
     # Stroke color selection (skip if provided via argument)
     if stroke_color is None:
+        console.print("\n[cyan]Analyzing stroke colors (contrast with fill)...[/cyan]")
+        stroke_suggestions = ColorAnalyzer.suggest_stroke_colors(fill_color, image_path)
+
+        # Display stroke color suggestions
+        table = Table(title=f"Suggested Stroke Colors (contrast with fill {fill_color})")
+        table.add_column("Color", style="cyan")
+        table.add_column("Hex", style="magenta")
+        table.add_column("Contrast vs Fill", style="green")
+        table.add_column("Visible", style="yellow")
+
+        for suggestion in stroke_suggestions[:5]:
+            visibility = "Yes ✓" if suggestion.contrast_ratio >= 3.0 else "Weak"
+            table.add_row(
+                suggestion.name,
+                suggestion.hex,
+                f"{suggestion.contrast_ratio:.2f}:1",
+                visibility
+            )
+
+        console.print(table)
+        console.print()
+
+        # Let user choose stroke color
+        stroke_choices = [f"{s.name} ({s.hex})" for s in stroke_suggestions[:5]]
+        stroke_choices.append("Same as fill color")
+        stroke_choices.append("Custom color (enter hex)")
+
+        # Find best contrast as default
+        default_stroke = stroke_choices[0]  # First suggestion has best contrast
+
         stroke_choice = questionary.select(
             "Choose stroke/outline color:",
-            choices=[
-                "Black (#000000) [default]",
-                "White (#FFFFFF)",
-                "Same as fill color",
-                "Custom color (enter hex)"
-            ]
+            choices=stroke_choices,
+            default=default_stroke
         ).ask()
 
         if stroke_choice is None:
             sys.exit(0)
 
-        if "Black" in stroke_choice:
-            stroke_color = "#000000"
-        elif "White" in stroke_choice:
-            stroke_color = "#FFFFFF"
-        elif "Same as fill" in stroke_choice:
+        if "Same as fill" in stroke_choice:
             stroke_color = fill_color
-        else:  # Custom
+        elif "Custom" in stroke_choice:
             stroke_color = questionary.text(
                 "Enter hex color (e.g., #000000):",
                 validate=lambda x: len(x) == 7 and x.startswith("#")
             ).ask()
             if stroke_color is None:
                 sys.exit(0)
+        else:
+            # Extract hex from choice
+            stroke_color = stroke_choice.split("(")[1].rstrip(")")
     else:
         console.print(f"[cyan]Stroke color:[/cyan] {stroke_color}")
 

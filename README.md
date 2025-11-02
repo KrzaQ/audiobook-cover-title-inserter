@@ -81,7 +81,7 @@ When not provided via command-line, the script will prompt for:
 5. Title position (default: **bottom**)
 6. Author position (default: **below-title**)
 7. Text fill color (default: **best contrast suggestion**, shows analyzed WCAG ratios)
-8. Text stroke/outline color (default: **Black**)
+8. Text stroke/outline color (default: **best contrast with fill**, analyzes contrast ratios)
 9. Stroke/outline width (default: **Thick 6%**)
 
 ## Output
@@ -105,10 +105,10 @@ Features:
 ## How It Works
 
 1. **Image Validation**: Checks if image exists and reports dimensions
-2. **Color Analysis**: Extracts dominant colors using colorgram.py
-3. **Contrast Calculation**: Calculates WCAG contrast ratios for white, black, and complementary colors
+2. **Fill Color Analysis**: Extracts dominant colors using colorgram.py and calculates WCAG contrast ratios against background
+3. **Stroke Color Analysis**: Analyzes colors that contrast well with chosen fill color for visible outline
 4. **Text Rendering**: Renders text with small capitals effect (first letter larger, rest 75% size)
-5. **Effects**: Adds stroke outline and drop shadow for readability
+5. **Effects**: Adds stroke outline (with automatic trimming) for readability
 6. **Composition**: Composites text onto image using Wand (ImageMagick)
 
 ## Font Sizing
@@ -145,9 +145,18 @@ For a 1024px image with default 14% font size:
 
 ## Color Suggestions
 
-The tool analyzes your image and suggests colors with the best contrast:
+The tool analyzes your image and suggests colors with optimal contrast:
+
+**Fill Color Analysis:**
+- Analyzes image background colors
+- Suggests colors with best contrast against background
 - **WCAG AA**: Contrast ratio ≥ 4.5:1 (recommended for normal text)
 - **WCAG A**: Contrast ratio ≥ 3.0:1 (minimum for large text)
+
+**Stroke Color Analysis:**
+- Analyzes colors that contrast well with your chosen fill color
+- Suggests black, white, and dominant image colors
+- Ensures stroke is visible (≥ 3.0:1 contrast with fill recommended)
 
 ## Technical Details
 
